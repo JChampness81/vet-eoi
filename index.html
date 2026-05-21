@@ -1,5 +1,12 @@
 <!DOCTYPE html>
 <html lang="en-AU">
+<!--
+  CHANGELOG
+  2026-05-22 — Added full-form validation on submit (sections 2-7) to defend
+               against draft-hydration losing radio/checkbox state. Triggered
+               by a submission that landed with empty CommencementSemester
+               and EvidenceTypes despite UI validation gating Next clicks.
+-->
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -435,8 +442,8 @@
           <p>This is an expression of interest only. All students must complete this form to be considered for enrolment into a VET course.</p>
           <p><strong>The process has five stages:</strong></p>
           <ul>
-            <li><strong>1. Expression of Interest Form</strong> — this form. You'll need a USI Number, evidence of your suitability for the course, and your parent/guardian's permission.</li>
-            <li><strong>2. Parent/Guardian Endorsement and Paperwork</strong> — after you submit, you and your parent/guardian will receive an email with paperwork to complete and return.</li>
+            <li><strong>1. Expression of Interest Form</strong> — this form. You'll need a USI Number, evidence of your suitability for the course, and your parent/guardian's awareness.</li>
+            <li><strong>2. Parent/Guardian Endorsement and Paperwork</strong> — after you submit, your parent/guardian will receive an email with paperwork to complete and return.</li>
             <li><strong>3. Meeting</strong> — you and your parent/guardian will be invited to a meeting with Rachael Savage (SACE, VET &amp; Pathways Leader).</li>
             <li><strong>4. VETRO Approval</strong> — your parent/guardian completes a final approval request from the Department for Innovation and Skills.</li>
             <li><strong>5. Final RTO Decision</strong> — the Registered Training Organisation reviews and confirms your application. An acceptance letter is sent to your family.</li>
@@ -1440,12 +1447,24 @@
     // ----- Submission -----
 
     async function submitForm() {
-      if (!validateSection(7)) return;
+      // Full-form validation — defends against fields lost during draft hydration
+      // or any other state mismatch. Validates sections 2-7 (Section 1 is intro-only).
+      // On failure, jumps to the first failing section so the student sees the error in context.
+      for (let n = 2; n <= 7; n++) {
+        if (!validateSection(n)) {
+          showSection(n);
+          const errorEl = document.getElementById("submit-error");
+          errorEl.textContent = "Some required fields were missing. Please check this section and continue.";
+          errorEl.classList.add("show");
+          return;
+        }
+      }
 
       const loadingEl = document.getElementById("submit-loading");
       const errorEl = document.getElementById("submit-error");
       const submitBtn = document.getElementById("submit-btn");
 
+      errorEl.textContent = "There was a problem submitting your application. Please try again, or contact Rachael Savage if the issue continues.";
       errorEl.classList.remove("show");
       loadingEl.classList.add("show");
       submitBtn.disabled = true;
