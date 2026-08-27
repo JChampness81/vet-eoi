@@ -6,7 +6,12 @@
                against draft-hydration losing radio/checkbox state. Triggered
                by a submission that landed with empty CommencementSemester
                and EvidenceTypes despite UI validation gating Next clicks.
+  2026-08-27 — Added deadline band to Section 1: live countdown to the EOI
+               close (28 Aug), two-step deadline block, and priority-access
+               note. Countdown is cosmetic; EOI_STATUS is the manual switch.
+               Additive only — no existing section, field or flow changed.
 -->
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +25,24 @@
   <script>
     const SUBMISSION_URL = "https://default73bbf4e906884946aea9bd0bb40ecf.07.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/e37623efe31345969cf3bd9d2615f852/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=ggy6C4wT91rWAaq0VpFYODhsAdVTcp4pPN9FmuICj0U";
     const COURSES_URL = "https://default73bbf4e906884946aea9bd0bb40ecf.07.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/91284e4e5a5942828e12503d8bf63b70/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=0YX0lru4KfNcoj0I0iWOhg_mfd4Gf0a_2ySQD7PfEkU";
+
+    // ------------------------------------------------------------
+    // DEADLINE BAND — front page countdown.
+    //
+    // EOI_DEADLINE   ISO timestamp with offset. +09:30 = ACST (SA,
+    //                no daylight saving until October).
+    // EOI_STATUS     "open"   → band shows the countdown, form accepts
+    //                           submissions as normal.
+    //                "closed" → band shows the closed notice.
+    //
+    // The countdown is COSMETIC. When it reaches zero the band flips to
+    // the closed notice on its own, but the form KEEPS ACCEPTING
+    // SUBMISSIONS until EOI_STATUS is manually changed to "closed".
+    // That is deliberate — late arrivals still land, and the intake
+    // latch orders places by paperwork return, not submission time.
+    // ------------------------------------------------------------
+    const EOI_DEADLINE = "2026-08-28T23:59:00+09:30";
+    const EOI_STATUS   = "open";   // ← change to "closed" to shut the form
   </script>
 
   <style>
@@ -374,6 +397,130 @@
       margin-right: 8px;
     }
 
+    /* Deadline band -------------------------------------------- */
+    /* Front page only. Sits above the intro info-block.
+       Palette is derived from the form's own tokens — no new fonts,
+       no new hues. Urgency is carried by the clock, not by colour. */
+    .deadline-band {
+      background: #12314f;
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 32px 30px;
+      margin: 0 0 20px;
+    }
+    .db-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #9db4cb;
+      margin-bottom: 10px;
+    }
+    .db-date {
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin-bottom: 22px;
+    }
+    .db-clock {
+      display: flex;
+      gap: 10px;
+    }
+    .db-unit {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius);
+      padding: 12px 4px 10px;
+      text-align: center;
+    }
+    .db-num {
+      display: block;
+      font-size: 36px;
+      font-weight: 700;
+      line-height: 1;
+      /* Tabular figures stop the digits shifting width as they tick. */
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      letter-spacing: 0.01em;
+    }
+    .db-cap {
+      display: block;
+      margin-top: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9db4cb;
+    }
+    .db-closed {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #cfdced;
+      padding-top: 2px;
+    }
+
+    /* Two-step block sitting under the band */
+    .deadline-steps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius);
+      background: var(--color-surface);
+      margin: 0 0 20px;
+      overflow: hidden;
+    }
+    .db-step {
+      padding: 18px 22px 20px;
+      border-left: 3px solid var(--color-accent);
+    }
+    .db-step + .db-step {
+      border-left: 3px solid var(--color-completed-step);
+      box-shadow: -1px 0 0 var(--color-border);
+    }
+    .db-step-n {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-bottom: 7px;
+    }
+    .db-step-do {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .db-step-by {
+      font-size: 14px;
+      color: var(--color-text-muted);
+    }
+    .db-step-by strong {
+      color: var(--color-text);
+      font-weight: 600;
+    }
+
+    .deadline-note {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--color-text-muted);
+      margin: 0 0 28px;
+      padding-left: 2px;
+    }
+    .deadline-note strong { color: var(--color-text); font-weight: 600; }
+
+    @media (max-width: 600px) {
+      .deadline-band { padding: 22px 20px 24px; }
+      .db-date { font-size: 22px; }
+      .db-num { font-size: 27px; }
+      .db-clock { gap: 6px; }
+      .deadline-steps { grid-template-columns: 1fr; }
+      .db-step + .db-step { box-shadow: none; border-top: 1px solid var(--color-border); }
+    }
+
     /* Submission error / loading ------------------------------- */
     .submit-message {
       margin-top: 16px;
@@ -437,6 +584,48 @@
       <section class="section" data-section="1">
         <h2>Welcome</h2>
         <p class="section-subheading">An overview of the VET Expression of Interest process.</p>
+
+        <!-- ---------- DEADLINE BAND ----------
+             The band is the single source of truth for dates on this page.
+             The five-stage list below describes WHAT happens, not WHEN.
+             Do not add dates to that list — keep them here only.
+             Dates are set in EOI_DEADLINE at the top of this file; the two
+             written dates below must be updated by hand to match.
+             ----------------------------------- -->
+        <div class="deadline-band" id="deadline-band">
+          <div class="db-eyebrow" id="db-eyebrow">Expressions of interest close</div>
+          <div class="db-date" id="db-date">Friday 28 August, 11:59pm</div>
+          <div class="db-clock" id="db-clock">
+            <div class="db-unit"><span class="db-num" id="db-days">–</span><span class="db-cap">Days</span></div>
+            <div class="db-unit"><span class="db-num" id="db-hours">–</span><span class="db-cap">Hours</span></div>
+            <div class="db-unit"><span class="db-num" id="db-mins">–</span><span class="db-cap">Minutes</span></div>
+            <div class="db-unit"><span class="db-num" id="db-secs">–</span><span class="db-cap">Seconds</span></div>
+          </div>
+          <div class="db-closed" id="db-closed" style="display:none;"></div>
+        </div>
+
+        <div class="deadline-steps">
+          <div class="db-step">
+            <div class="db-step-n">Step one</div>
+            <div class="db-step-do">Submit this expression of interest</div>
+            <div class="db-step-by">By <strong>Friday 28 August</strong></div>
+          </div>
+          <div class="db-step">
+            <div class="db-step-n">Step two</div>
+            <div class="db-step-do">Complete and return all application forms and supporting documentation</div>
+            <div class="db-step-by">By <strong>Friday 11 September</strong></div>
+          </div>
+        </div>
+
+        <p class="deadline-note">
+          Students who complete both steps by these dates receive
+          <strong>priority consideration</strong> for places in CCC-hosted VET courses in 2027.
+          After 11 September, applications from students at other schools are given equal
+          consideration for remaining places, and priority access can no longer be guaranteed.
+          Some courses are already attracting strong interest, so it is better to complete
+          the process early than to wait for the deadline.
+        </p>
+        <!-- ---------- END DEADLINE BAND ---------- -->
 
         <div class="info-block">
           <p>This is an expression of interest only. All students must complete this form to be considered for enrolment into a VET course.</p>
@@ -1496,9 +1685,76 @@
       }
     }
 
+    // ----- Deadline countdown -----
+    // Cosmetic only. Reaching zero changes what the band says; it does not
+    // stop submissions. EOI_STATUS is the only thing that closes the form,
+    // and it is changed by hand.
+
+    let countdownTimer = null;
+
+    function showClosedBand(message) {
+      const clock = document.getElementById("db-clock");
+      const closed = document.getElementById("db-closed");
+      const eyebrow = document.getElementById("db-eyebrow");
+      const dateEl = document.getElementById("db-date");
+      if (!clock || !closed) return;
+      clock.style.display = "none";
+      closed.style.display = "block";
+      closed.textContent = message;
+      if (eyebrow) eyebrow.textContent = "Expressions of interest";
+      if (dateEl) dateEl.textContent = "Submissions have closed";
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    }
+
+    function tickCountdown() {
+      const target = new Date(EOI_DEADLINE).getTime();
+      if (isNaN(target)) {
+        // Bad date string — hide the clock rather than show nonsense.
+        const clock = document.getElementById("db-clock");
+        if (clock) clock.style.display = "none";
+        if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+        return;
+      }
+
+      const remaining = target - Date.now();
+
+      if (remaining <= 0) {
+        showClosedBand(
+          "The deadline for expressions of interest has passed. Late submissions may " +
+          "still be considered — submit the form and speak with Rachael or Jordan."
+        );
+        return;
+      }
+
+      const secs  = Math.floor(remaining / 1000);
+      const days  = Math.floor(secs / 86400);
+      const hours = Math.floor((secs % 86400) / 3600);
+      const mins  = Math.floor((secs % 3600) / 60);
+      const rsecs = secs % 60;
+
+      const pad = n => String(n).padStart(2, "0");
+      document.getElementById("db-days").textContent  = days;
+      document.getElementById("db-hours").textContent = pad(hours);
+      document.getElementById("db-mins").textContent  = pad(mins);
+      document.getElementById("db-secs").textContent  = pad(rsecs);
+    }
+
+    function initCountdown() {
+      if (EOI_STATUS === "closed") {
+        showClosedBand(
+          "Expressions of interest for 2027 have now closed. If you still wish to " +
+          "apply, speak with Rachael or Jordan."
+        );
+        return;
+      }
+      tickCountdown();
+      countdownTimer = setInterval(tickCountdown, 1000);
+    }
+
     // ----- Initial setup -----
 
     document.addEventListener("DOMContentLoaded", () => {
+      initCountdown();
       populateYears();
       fetchCourses();
       checkForDraft();
